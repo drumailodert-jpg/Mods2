@@ -14,6 +14,14 @@ jobs:
           curl -fsSL -o tml.zip https://github.com/tModLoader/tModLoader/releases/download/v2026.10.2.3/tModLoader.zip
           unzip -q tml.zip -d tml
           cd tml
+          LIB=$(dirname "$(find "$PWD" -name 'libFNA3D*.so*' | grep -iv -e arm -e osx | head -n 1)")
+          echo "Libraries: $LIB"
+          for f in "$LIB"/*.so.*; do
+            base="${f%%.so*}"
+            [ -e "$base.so" ] || ln -s "$f" "$base.so"
+          done
+          export LD_LIBRARY_PATH="$LIB"
+          export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
           dotnet tModLoader.dll -server -build "$GITHUB_WORKSPACE/src/MeacBlades" -tmlsavedirectory "$GITHUB_WORKSPACE/save"
       - name: Collect
         run: |
