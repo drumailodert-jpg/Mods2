@@ -1,0 +1,26 @@
+name: Build mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build
+        run: |
+          unzip -q MeacBlades_source.zip -d src
+          curl -fsSL -o tml.zip https://github.com/tModLoader/tModLoader/releases/download/v2026.10.2.3/tModLoader.zip
+          unzip -q tml.zip -d tml
+          cd tml
+          dotnet tModLoader.dll -server -build "$GITHUB_WORKSPACE/src/MeacBlades" -tmlsavedirectory "$GITHUB_WORKSPACE/save"
+      - name: Collect
+        run: |
+          mkdir out
+          find "$GITHUB_WORKSPACE" "$HOME" -name MeacBlades.tmod -exec cp {} out/ \;
+          test -f out/MeacBlades.tmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeacBlades
+          path: out/MeacBlades.tmod
